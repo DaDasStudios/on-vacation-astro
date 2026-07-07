@@ -1,0 +1,48 @@
+---
+import { SITE } from "../lib/site"
+
+interface Crumb {
+	name: string
+	url: string
+}
+interface Props {
+	paths: Crumb[]
+}
+const { paths } = Astro.props
+
+const all: Crumb[] = [{ name: "Inicio", url: "/" }, ...paths]
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "BreadcrumbList",
+	itemListElement: all.map((crumb, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: crumb.name,
+		item: new URL(crumb.url, SITE.url).href,
+	})),
+}
+---
+
+<nav aria-label="Ruta de navegación" class="text-sm">
+	<ol class="flex flex-wrap items-center gap-1.5 text-ink-soft">
+		{
+			all.map((crumb, i) => (
+				<li class="flex items-center gap-1.5">
+					{i > 0 && <span aria-hidden="true" class="text-gold">/</span>}
+					{i === all.length - 1 ? (
+						<span aria-current="page" class="font-semibold text-ink">
+							{crumb.name}
+						</span>
+					) : (
+						<a href={crumb.url} class="hover:text-ocean transition-colors underline-offset-4 hover:underline">
+							{crumb.name}
+						</a>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />

@@ -1,0 +1,230 @@
+---
+import Base from "../layouts/Base.astro"
+import PlanCard from "../components/PlanCard.astro"
+import DestinationCard from "../components/DestinationCard.astro"
+import TestimonialCard from "../components/TestimonialCard.astro"
+import { getDestinations, getTravelPlans, getTestimonials, ctfImage } from "../lib/contentful"
+import { SITE } from "../lib/site"
+
+const [destinations, plans, testimonials] = await Promise.all([
+	getDestinations(),
+	getTravelPlans(),
+	getTestimonials(),
+])
+
+const featuredPlans = (plans.filter(p => p.featured).length ? plans.filter(p => p.featured) : plans).slice(0, 3)
+const heroImage = featuredPlans[0]?.coverImage ?? destinations[0]?.image
+
+const websiteSchema = {
+	"@context": "https://schema.org",
+	"@type": "WebSite",
+	name: SITE.name,
+	url: SITE.url,
+	inLanguage: "es",
+}
+---
+
+<Base schema={websiteSchema} transparentHeader>
+	<!-- Hero -->
+	<section class="relative min-h-[92svh] flex items-center justify-center overflow-hidden">
+		{
+			heroImage && (
+				<img
+					src={ctfImage(heroImage.url, 1920)}
+					alt=""
+					class="absolute inset-0 w-full h-full object-cover"
+					fetchpriority="high"
+					decoding="async"
+				/>
+			)
+		}
+		<div class="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/40 to-ivory"></div>
+
+		<div class="relative z-10 text-center px-4 max-w-4xl mx-auto pt-20">
+			<p class="animate-rise text-gold-soft uppercase tracking-[0.35em] text-sm font-semibold mb-6">
+				Tu próxima aventura empieza aquí
+			</p>
+			<h1 class="animate-rise delay-100 font-display text-5xl sm:text-6xl md:text-7xl font-bold text-white leading-tight drop-shadow-lg text-balance">
+				Viaja a los destinos que siempre soñaste
+			</h1>
+			<p class="animate-rise delay-200 mt-6 text-lg sm:text-xl text-white/90 leading-8 max-w-2xl mx-auto">
+				Planes todo incluido a destinos nacionales e internacionales, con los mejores hoteles y un asesor
+				personal que te acompaña en cada paso.
+			</p>
+			<div class="animate-rise delay-300 mt-10 flex flex-wrap justify-center gap-4">
+				<a
+					href="/planes"
+					class="bg-gold hover:bg-gold-soft text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all hover:scale-105 shadow-xl"
+				>
+					Ver planes de viaje
+				</a>
+				<a
+					href={SITE.adviserUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					class="border-2 border-white/80 text-white hover:bg-white hover:text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all"
+				>
+					Hablar con un asesor
+				</a>
+			</div>
+		</div>
+
+		<div class="absolute bottom-8 left-1/2 -translate-x-1/2 text-white/70 animate-bounce" aria-hidden="true">
+			<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+				<path d="M6 9l6 6 6-6" />
+			</svg>
+		</div>
+	</section>
+
+	<!-- Planes destacados -->
+	<section class="py-24" aria-labelledby="planes-title">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6">
+			<div class="reveal text-center max-w-2xl mx-auto mb-14">
+				<p class="text-ocean uppercase tracking-[0.3em] text-sm font-semibold mb-3">Ofertas de la semana</p>
+				<h2 id="planes-title" class="font-display text-4xl sm:text-5xl font-bold text-ink text-balance">
+					Planes destacados
+				</h2>
+				<p class="mt-4 text-ink-soft text-lg leading-8">
+					Todo incluido: tiquetes, hospedaje y alimentación. Tú solo empaca la maleta.
+				</p>
+			</div>
+
+			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				{featuredPlans.map(plan => <div class="reveal"><PlanCard plan={plan} /></div>)}
+			</div>
+
+			<div class="reveal text-center mt-12">
+				<a
+					href="/planes"
+					class="inline-flex items-center gap-2 text-ocean font-semibold text-lg hover:gap-4 transition-all"
+				>
+					Ver todos los planes
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M5 12h14M13 6l6 6-6 6" />
+					</svg>
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- Destinos -->
+	<section class="py-24 bg-ink" aria-labelledby="destinos-title">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6">
+			<div class="reveal text-center max-w-2xl mx-auto mb-14">
+				<p class="text-gold uppercase tracking-[0.3em] text-sm font-semibold mb-3">Explora el mapa</p>
+				<h2 id="destinos-title" class="font-display text-4xl sm:text-5xl font-bold text-white text-balance">
+					Destinos que enamoran
+				</h2>
+			</div>
+
+			<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+				{destinations.slice(0, 6).map(destination => (
+					<div class="reveal">
+						<DestinationCard destination={destination} />
+					</div>
+				))}
+			</div>
+
+			<div class="reveal text-center mt-12">
+				<a
+					href="/destinos"
+					class="inline-block border-2 border-gold text-gold hover:bg-gold hover:text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all"
+				>
+					Explorar todos los destinos
+				</a>
+			</div>
+		</div>
+	</section>
+
+	<!-- Por qué con nosotros -->
+	<section class="py-24" aria-labelledby="beneficios-title">
+		<div class="mx-auto max-w-7xl px-4 sm:px-6">
+			<h2 id="beneficios-title" class="reveal font-display text-4xl sm:text-5xl font-bold text-ink text-center mb-16 text-balance">
+				Viajar nunca fue tan fácil
+			</h2>
+			<div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+				{
+					[
+						{
+							title: "Asesoría personal",
+							text: "Un asesor real te acompaña por WhatsApp antes, durante y después del viaje.",
+							icon: "M8 10h8M8 14h5M21 12a9 9 0 1 1-4.5-7.8L21 3l-1.2 4.5A8.96 8.96 0 0 1 21 12Z",
+						},
+						{
+							title: "Todo incluido",
+							text: "Tiquetes, hospedaje, alimentación y traslados en un solo plan sin sorpresas.",
+							icon: "M20 6L9 17l-5-5",
+						},
+						{
+							title: "Hoteles de calidad",
+							text: "Trabajamos solo con hoteles verificados y con excelentes calificaciones.",
+							icon: "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
+						},
+						{
+							title: "Ofertas semanales",
+							text: "Cada semana nuevos precios especiales para que viajes más por menos.",
+							icon: "M12 8v4l3 3M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z",
+						},
+					].map(item => (
+						<div class="reveal text-center flex flex-col items-center">
+							<div class="w-16 h-16 rounded-full bg-ocean/10 text-ocean flex items-center justify-center mb-5">
+								<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d={item.icon} />
+								</svg>
+							</div>
+							<h3 class="font-display text-xl font-bold text-ink mb-3">{item.title}</h3>
+							<p class="text-ink-soft leading-7">{item.text}</p>
+						</div>
+					))
+				}
+			</div>
+		</div>
+	</section>
+
+	<!-- Testimonios -->
+	{
+		testimonials.length > 0 && (
+			<section class="py-24 bg-sand/50" aria-labelledby="testimonios-title">
+				<div class="mx-auto max-w-7xl px-4 sm:px-6">
+					<div class="reveal text-center max-w-2xl mx-auto mb-14">
+						<p class="text-ocean uppercase tracking-[0.3em] text-sm font-semibold mb-3">Testimonios</p>
+						<h2 id="testimonios-title" class="font-display text-4xl sm:text-5xl font-bold text-ink text-balance">
+							Viajeros felices
+						</h2>
+					</div>
+					<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+						{testimonials.slice(0, 3).map(testimonial => (
+							<div class="reveal">
+								<TestimonialCard testimonial={testimonial} />
+							</div>
+						))}
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	<!-- CTA final -->
+	<section class="py-24 bg-ocean-deep text-white relative overflow-hidden">
+		<div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold/10 blur-3xl" aria-hidden="true"></div>
+		<div class="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-gold/10 blur-3xl" aria-hidden="true"></div>
+		<div class="reveal relative mx-auto max-w-3xl px-4 sm:px-6 text-center">
+			<h2 class="font-display text-4xl sm:text-5xl font-bold mb-6 text-balance">¿Listo para tu próximo viaje?</h2>
+			<p class="text-white/85 text-lg leading-8 mb-10">
+				Cuéntanos a dónde quieres ir, cuántas personas viajan y en qué fechas. Tu asesor arma el plan perfecto
+				para ti en minutos, sin compromiso.
+			</p>
+			<a
+				href={SITE.adviserUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-flex items-center gap-3 bg-gold hover:bg-gold-soft text-ink font-semibold text-lg px-10 py-5 rounded-full transition-all hover:scale-105 shadow-xl"
+			>
+				<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.2 1.1-1.7 1.2-.4 0-.9.2-3.1-.6-2.6-1-4.3-3.7-4.4-3.9-.1-.2-1.1-1.4-1.1-2.7s.7-1.9 1-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.8 1.3 1.7 2.1 1.2 1.1 2.2 1.4 2.5 1.5.3.1.5.1.7-.1l1-1.1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .2 0 .7-.2 1.2Z" />
+				</svg>
+				Escribir por WhatsApp
+			</a>
+		</div>
+	</section>
+</Base>

@@ -1,0 +1,21 @@
+{
+  "name": "on-vacation",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Sitio web para asesor de ventas de planes de viaje On Vacation, optimizado para SEO",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.4.1",
+    "@tailwindcss/vite": "^4.1.11",
+    "astro": "^5.12.0",
+    "contentful": "^11.7.0",
+    "marked": "^16.0.0",
+    "tailwindcss": "^4.1.11"
+  }
+}

@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro"
+---
+
+<Base title="Página no encontrada" description="La página que buscas no existe o fue movida.">
+	<div class="min-h-[80svh] flex flex-col items-center justify-center text-center px-4 pt-20">
+		<p class="font-display text-8xl font-bold text-gold mb-4">404</p>
+		<h1 class="font-display text-4xl font-bold text-ink mb-4">Te perdiste del mapa</h1>
+		<p class="text-ink-soft text-lg leading-8 max-w-md mb-10">
+			La página que buscas no existe o fue movida. Pero no te preocupes: hay muchos destinos esperándote.
+		</p>
+		<a
+			href="/"
+			class="bg-gold hover:bg-gold-soft text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all hover:scale-105 shadow-lg"
+		>
+			Volver al inicio
+		</a>
+	</div>
+</Base>

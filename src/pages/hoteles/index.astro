@@ -1,0 +1,43 @@
+---
+import Base from "../../layouts/Base.astro"
+import Breadcrumb from "../../components/Breadcrumb.astro"
+import HotelCard from "../../components/HotelCard.astro"
+import { getHotels } from "../../lib/contentful"
+import { SITE } from "../../lib/site"
+
+const hotels = await getHotels()
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	name: "Hoteles On Vacation",
+	itemListElement: hotels.map((h, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: h.name,
+		url: `${SITE.url}/hoteles/${h.slug}`,
+	})),
+}
+---
+
+<Base
+	title="Hoteles verificados en todos nuestros destinos"
+	description="Conoce los hoteles con los que trabajamos: alojamientos verificados y de alta calidad en cada uno de nuestros destinos, con planes todo incluido."
+	schema={schema}
+>
+	<div class="pt-32 pb-24 mx-auto max-w-7xl px-4 sm:px-6">
+		<Breadcrumb paths={[{ name: "Hoteles", url: "/hoteles" }]} />
+
+		<header class="mt-8 mb-14 max-w-3xl">
+			<h1 class="font-display text-5xl sm:text-6xl font-bold text-ink text-balance">Hoteles</h1>
+			<p class="mt-5 text-lg text-ink-soft leading-8">
+				Alojamientos verificados y de alta calidad en cada destino. Todos nuestros planes incluyen hospedaje en
+				estos hoteles.
+			</p>
+		</header>
+
+		<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+			{hotels.map(hotel => <HotelCard hotel={hotel} />)}
+		</div>
+	</div>
+</Base>

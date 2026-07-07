@@ -1,0 +1,48 @@
+---
+import type { Hotel } from "../lib/contentful"
+import CtfPicture from "./CtfPicture.astro"
+
+interface Props {
+	hotel: Hotel
+}
+const { hotel } = Astro.props
+---
+
+<article
+	class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-md hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5"
+>
+	<a href={`/hoteles/${hotel.slug}`} class="absolute inset-0 z-10" aria-label={`Ver hotel: ${hotel.name}`}></a>
+
+	<div class="relative h-56 overflow-hidden">
+		<CtfPicture
+			media={hotel.coverImage}
+			sizes="(min-width: 1024px) 400px, 100vw"
+			class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+		/>
+	</div>
+
+	<div class="flex flex-col flex-1 p-6">
+		{
+			hotel.destinationPlace && (
+				<p class="text-xs uppercase tracking-widest text-ocean font-semibold mb-2">{hotel.destinationPlace}</p>
+			)
+		}
+		<h3 class="font-display text-2xl font-bold text-ink mb-3 group-hover:text-ocean transition-colors">
+			{hotel.name}
+		</h3>
+		{
+			hotel.services.length > 0 && (
+				<ul class="flex flex-wrap gap-2 mt-auto pt-3" aria-label="Servicios del hotel">
+					{hotel.services.slice(0, 3).map(service => (
+						<li class="text-xs font-medium bg-sand text-ink-soft rounded-full px-3 py-1">{service}</li>
+					))}
+					{hotel.services.length > 3 && (
+						<li class="text-xs font-medium bg-sand text-ink-soft rounded-full px-3 py-1">
+							+{hotel.services.length - 3} más
+						</li>
+					)}
+				</ul>
+			)
+		}
+	</div>
+</article>

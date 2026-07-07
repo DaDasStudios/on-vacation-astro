@@ -1,0 +1,59 @@
+---
+import Base from "../../layouts/Base.astro"
+import Breadcrumb from "../../components/Breadcrumb.astro"
+import PlanCard from "../../components/PlanCard.astro"
+import { getTravelPlans } from "../../lib/contentful"
+import { SITE } from "../../lib/site"
+
+const plans = await getTravelPlans()
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	name: "Planes de viaje On Vacation",
+	itemListElement: plans.map((plan, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: plan.title,
+		url: `${SITE.url}/planes/${plan.slug}`,
+	})),
+}
+---
+
+<Base
+	title="Planes de viaje todo incluido"
+	description="Descubre nuestros planes de viaje todo incluido: tiquetes, hospedaje y alimentación a los mejores destinos de Colombia y el mundo, con asesoría personalizada."
+	schema={schema}
+>
+	<div class="pt-32 pb-24 mx-auto max-w-7xl px-4 sm:px-6">
+		<Breadcrumb paths={[{ name: "Planes", url: "/planes" }]} />
+
+		<header class="mt-8 mb-14 max-w-3xl">
+			<h1 class="font-display text-5xl sm:text-6xl font-bold text-ink text-balance">Planes de viaje</h1>
+			<p class="mt-5 text-lg text-ink-soft leading-8">
+				Paquetes todo incluido diseñados para que solo te preocupes por disfrutar. Precios por persona con
+				alimentación completa y las mejores tarifas de la semana.
+			</p>
+		</header>
+
+		{
+			plans.length > 0 ? (
+				<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+					{plans.map(plan => (
+						<PlanCard plan={plan} />
+					))}
+				</div>
+			) : (
+				<div class="bg-white rounded-2xl shadow p-10 text-center">
+					<p class="text-lg text-ink-soft">
+						Pronto publicaremos nuevos planes. Mientras tanto,{" "}
+						<a href={SITE.adviserUrl} target="_blank" rel="noopener noreferrer" class="text-ocean font-semibold underline underline-offset-4">
+							escríbenos por WhatsApp
+						</a>{" "}
+						y armamos uno a tu medida.
+					</p>
+				</div>
+			)
+		}
+	</div>
+</Base>

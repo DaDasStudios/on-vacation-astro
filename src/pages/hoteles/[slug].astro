@@ -1,0 +1,142 @@
+---
+import Base from "../../layouts/Base.astro"
+import Breadcrumb from "../../components/Breadcrumb.astro"
+import Markdown from "../../components/Markdown.astro"
+import CtfPicture from "../../components/CtfPicture.astro"
+import { getHotels, ctfImage, type Hotel } from "../../lib/contentful"
+import { SITE, adviserWhatsApp } from "../../lib/site"
+
+export async function getStaticPaths() {
+	const hotels = await getHotels()
+	return hotels.map(hotel => ({ params: { slug: hotel.slug }, props: { hotel } }))
+}
+
+interface Props {
+	hotel: Hotel
+}
+const { hotel } = Astro.props
+
+const crumbs = [
+	...(hotel.destinationSlug && hotel.destinationPlace
+		? [
+				{ name: "Destinos", url: "/destinos" },
+				{ name: hotel.destinationPlace, url: `/destinos/${hotel.destinationSlug}` },
+			]
+		: [{ name: "Hoteles", url: "/hoteles" }]),
+	{ name: hotel.name, url: `/hoteles/${hotel.slug}` },
+]
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "Hotel",
+	name: hotel.name,
+	description: hotel.description.slice(0, 300),
+	image: ctfImage(hotel.coverImage.url, 1200),
+	url: `${SITE.url}/hoteles/${hotel.slug}`,
+	...(hotel.services.length > 0 && {
+		amenityFeature: hotel.services.map(service => ({
+			"@type": "LocationFeatureSpecification",
+			name: service,
+			value: true,
+		})),
+	}),
+	...(hotel.destinationPlace && {
+		address: { "@type": "PostalAddress", addressLocality: hotel.destinationPlace },
+	}),
+}
+
+const gallery = [hotel.coverImage, hotel.hotelImage].filter(Boolean)
+
+const reserveUrl = adviserWhatsApp(
+	`¡Hola! Quiero reservar en ${hotel.name}${hotel.destinationPlace ? ` (${hotel.destinationPlace})` : ""}. ¿Me puedes dar más información?`,
+)
+---
+
+<Base
+	title={`Hotel ${hotel.name}${hotel.destinationPlace ? ` en ${hotel.destinationPlace}` : ""}`}
+	description={`Hospédate en ${hotel.name}${hotel.destinationPlace ? ` en ${hotel.destinationPlace}` : ""}. ${hotel.services.slice(0, 4).join(", ")}. Reserva con tu asesor On Vacation.`}
+	image={ctfImage(hotel.coverImage.url, 1200)}
+	type="article"
+	schema={schema}
+>
+	<article class="pt-32 pb-24 mx-auto max-w-6xl px-4 sm:px-6">
+		<Breadcrumb paths={crumbs} />
+
+		<header class="mt-8 mb-10">
+			{
+				hotel.destinationPlace && (
+					<p class="text-ocean uppercase tracking-[0.3em] text-sm font-semibold mb-3">
+						{hotel.destinationSlug ? (
+							<a href={`/destinos/${hotel.destinationSlug}`} class="hover:underline underline-offset-4">
+								{hotel.destinationPlace}
+							</a>
+						) : (
+							hotel.destinationPlace
+						)}
+					</p>
+				)
+			}
+			<h1 class="font-display text-5xl sm:text-6xl font-bold text-ink text-balance">{hotel.name}</h1>
+		</header>
+
+		<div class:list={["grid gap-6", gallery.length > 1 && "md:grid-cols-2"]}>
+			{
+				gallery.map((image, i) => (
+					<CtfPicture
+						media={image!}
+						loading={i === 0 ? "eager" : "lazy"}
+						fetchpriority={i === 0 ? "high" : "auto"}
+						sizes="(min-width: 768px) 50vw, 100vw"
+						class="w-full h-full max-h-[500px] object-cover rounded-2xl shadow-xl"
+					/>
+				))
+			}
+		</div>
+
+		{
+			hotel.services.length > 0 && (
+				<ul class="flex flex-wrap gap-3 mt-10" aria-label="Servicios del hotel">
+					{hotel.services.map(service => (
+						<li class="inline-flex items-center gap-2 bg-white shadow-sm rounded-full px-5 py-2.5 text-ink-soft font-medium">
+							<svg class="text-ocean" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M20 6L9 17l-5-5" />
+							</svg>
+							{service}
+						</li>
+					))}
+				</ul>
+			)
+		}
+
+		<div class="mt-10 max-w-3xl">
+			<Markdown content={hotel.description} />
+		</div>
+
+		<div class="mt-14 flex flex-wrap items-center gap-5">
+			<a
+				href={reserveUrl}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="bg-gold hover:bg-gold-soft text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all hover:scale-105 shadow-lg"
+			>
+				¡Reservar este hotel!
+			</a>
+			{
+				hotel.datasheetUrl && (
+					<a
+						href={hotel.datasheetUrl}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="inline-flex items-center gap-2 border-2 border-ocean text-ocean hover:bg-ocean hover:text-white font-semibold text-lg px-9 py-4 rounded-full transition-all"
+					>
+						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+							<path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+						</svg>
+						Ficha técnica
+					</a>
+				)
+			}
+		</div>
+	</article>
+</Base>

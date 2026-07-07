@@ -1,0 +1,97 @@
+---
+import Base from "../../layouts/Base.astro"
+import Breadcrumb from "../../components/Breadcrumb.astro"
+import Markdown from "../../components/Markdown.astro"
+import CtfPicture from "../../components/CtfPicture.astro"
+import HotelCard from "../../components/HotelCard.astro"
+import { getDestinations, ctfImage, type Destination } from "../../lib/contentful"
+import { SITE, adviserWhatsApp } from "../../lib/site"
+
+export async function getStaticPaths() {
+	const destinations = await getDestinations()
+	return destinations.map(destination => ({
+		params: { slug: destination.slug },
+		props: { destination },
+	}))
+}
+
+interface Props {
+	destination: Destination
+}
+const { destination } = Astro.props
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "TouristDestination",
+	name: destination.place,
+	description: destination.description.slice(0, 300),
+	image: ctfImage(destination.image.url, 1200),
+	touristType: "Turismo vacacional",
+	url: `${SITE.url}/destinos/${destination.slug}`,
+}
+---
+
+<Base
+	title={`${destination.place} — Planes y hoteles`}
+	description={`Viaja a ${destination.place} con On Vacation: hoteles verificados, planes todo incluido y asesoría personalizada. Destino ${destination.national ? "nacional" : "internacional"}.`}
+	image={ctfImage(destination.image.url, 1200)}
+	type="article"
+	schema={schema}
+>
+	<article class="pt-32 pb-24 mx-auto max-w-6xl px-4 sm:px-6">
+		<Breadcrumb
+			paths={[
+				{ name: "Destinos", url: "/destinos" },
+				{ name: destination.place, url: `/destinos/${destination.slug}` },
+			]}
+		/>
+
+		<header class="mt-8 mb-10 flex flex-wrap items-center gap-4">
+			<h1 class="font-display text-5xl sm:text-6xl font-bold text-ink">{destination.place}</h1>
+			<span class="bg-ocean text-white text-sm font-bold uppercase tracking-widest px-4 py-2 rounded-full">
+				{destination.national ? "Nacional" : "Internacional"}
+			</span>
+		</header>
+
+		<CtfPicture
+			media={destination.image}
+			loading="eager"
+			fetchpriority="high"
+			class="w-full max-h-[600px] object-cover rounded-2xl shadow-xl"
+		/>
+
+		<div class="mt-12 max-w-3xl">
+			<Markdown content={destination.description} />
+		</div>
+
+		{
+			destination.hotels.length > 0 && (
+				<section class="mt-16" aria-labelledby="hoteles-title">
+					<h2 id="hoteles-title" class="font-display text-4xl font-bold text-ink mb-8">
+						Hoteles en {destination.place}
+					</h2>
+					<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+						{destination.hotels.map(hotel => (
+							<HotelCard hotel={hotel} />
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		<div class="mt-16 bg-ocean-deep text-white rounded-2xl p-10 text-center">
+			<h2 class="font-display text-3xl font-bold mb-4">¿Quieres viajar a {destination.place}?</h2>
+			<p class="text-white/85 mb-8 max-w-xl mx-auto leading-8">
+				Escríbenos y tu asesor te enviará las tarifas de esta semana con todo incluido.
+			</p>
+			<a
+				href={adviserWhatsApp(`¡Hola! Quiero viajar a ${destination.place}. ¿Me puedes enviar las tarifas de esta semana?`)}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="inline-block bg-gold hover:bg-gold-soft text-ink font-semibold text-lg px-9 py-4 rounded-full transition-all hover:scale-105"
+			>
+				Cotizar por WhatsApp
+			</a>
+		</div>
+	</article>
+</Base>

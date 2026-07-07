@@ -1,0 +1,160 @@
+@import "tailwindcss";
+
+@theme {
+	--font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+	--font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+	--color-ivory: #faf6ef;
+	--color-sand: #f0e8da;
+	--color-ink: #16232e;
+	--color-ink-soft: #3d4c59;
+	--color-ocean: #0e6e6b;
+	--color-ocean-deep: #0a4f4d;
+	--color-gold: #c9a24b;
+	--color-gold-soft: #e5cf9a;
+	--color-coral: #e2564e;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	font-family: var(--font-body);
+	background-color: var(--color-ivory);
+	color: var(--color-ink);
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+	font-family: var(--font-display);
+}
+
+::selection {
+	background-color: var(--color-gold);
+	color: white;
+}
+
+/* Contenido markdown de Contentful */
+.prose-travel {
+	line-height: 1.9;
+	font-size: 1.075rem;
+	color: var(--color-ink-soft);
+}
+.prose-travel h2 {
+	font-family: var(--font-display);
+	font-size: 1.9rem;
+	font-weight: 700;
+	color: var(--color-ink);
+	margin: 2rem 0 1rem;
+}
+.prose-travel h3 {
+	font-family: var(--font-display);
+	font-size: 1.5rem;
+	font-weight: 600;
+	color: var(--color-ink);
+	margin: 1.6rem 0 0.8rem;
+}
+.prose-travel p {
+	margin-bottom: 1.1rem;
+}
+.prose-travel strong {
+	color: var(--color-ocean-deep);
+	font-weight: 700;
+}
+.prose-travel a {
+	color: var(--color-ocean);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.prose-travel ul,
+.prose-travel ol {
+	margin: 1rem 0 1.2rem 1.4rem;
+}
+.prose-travel ul {
+	list-style: none;
+}
+.prose-travel ul > li {
+	position: relative;
+	padding-left: 1.5rem;
+	margin-bottom: 0.5rem;
+}
+.prose-travel ul > li::before {
+	content: "✦";
+	position: absolute;
+	left: 0;
+	color: var(--color-gold);
+}
+.prose-travel ol {
+	list-style: decimal;
+}
+.prose-travel blockquote {
+	border-left: 3px solid var(--color-gold);
+	padding-left: 1.25rem;
+	font-style: italic;
+	margin: 1.5rem 0;
+}
+.prose-travel img {
+	border-radius: 0.75rem;
+	margin: 1.5rem 0;
+}
+
+/* Animaciones de entrada */
+@keyframes rise {
+	from {
+		opacity: 0;
+		transform: translateY(24px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+.animate-rise {
+	animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.delay-100 {
+	animation-delay: 100ms;
+}
+.delay-200 {
+	animation-delay: 200ms;
+}
+.delay-300 {
+	animation-delay: 300ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.animate-rise {
+		animation: none;
+	}
+	html {
+		scroll-behavior: auto;
+	}
+}
+
+/* Revelado al hacer scroll (progresivo, sin JS obligatorio) */
+.reveal {
+	opacity: 0;
+	transform: translateY(28px);
+	transition:
+		opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+		transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+}
+html.no-js .reveal {
+	opacity: 1;
+	transform: none;
+}

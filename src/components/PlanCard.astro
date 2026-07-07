@@ -1,0 +1,64 @@
+---
+import type { TravelPlan } from "../lib/contentful"
+import { formatCOP } from "../lib/site"
+import CtfPicture from "./CtfPicture.astro"
+
+interface Props {
+	plan: TravelPlan
+}
+const { plan } = Astro.props
+---
+
+<article
+	class="group relative flex flex-col overflow-hidden rounded-2xl bg-white shadow-md hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5"
+>
+	<a href={`/planes/${plan.slug}`} class="absolute inset-0 z-10" aria-label={`Ver plan: ${plan.title}`}></a>
+
+	<div class="relative h-64 overflow-hidden">
+		<CtfPicture
+			media={plan.coverImage}
+			sizes="(min-width: 1024px) 400px, 100vw"
+			class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+		/>
+		{
+			plan.featured && (
+				<span class="absolute top-4 left-4 bg-coral text-white text-xs font-bold uppercase tracking-widest px-3 py-1.5 rounded-full shadow">
+					Destacado
+				</span>
+			)
+		}
+		{
+			plan.duration && (
+				<span class="absolute bottom-4 right-4 bg-ink/80 backdrop-blur text-white text-xs font-semibold px-3 py-1.5 rounded-full">
+					{plan.duration}
+				</span>
+			)
+		}
+	</div>
+
+	<div class="flex flex-col flex-1 p-6">
+		{
+			plan.destinationPlace && (
+				<p class="text-xs uppercase tracking-widest text-ocean font-semibold mb-2">{plan.destinationPlace}</p>
+			)
+		}
+		<h3 class="font-display text-2xl font-bold text-ink mb-3 group-hover:text-ocean transition-colors">
+			{plan.title}
+		</h3>
+		<div class="mt-auto flex items-end justify-between gap-3 pt-4 border-t border-sand">
+			<div>
+				<p class="text-xs text-ink-soft">Desde</p>
+				<p class="font-display text-2xl font-bold text-gold">{formatCOP(plan.price)}</p>
+				<p class="text-xs text-ink-soft">{plan.priceDetails}</p>
+			</div>
+			<span
+				class="text-sm font-semibold text-ocean group-hover:translate-x-1 transition-transform inline-flex items-center gap-1"
+			>
+				Ver plan
+				<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M5 12h14M13 6l6 6-6 6" />
+				</svg>
+			</span>
+		</div>
+	</div>
+</article>

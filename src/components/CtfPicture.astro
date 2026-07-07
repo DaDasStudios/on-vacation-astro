@@ -1,0 +1,38 @@
+---
+/**
+ * Imagen optimizada: si viene de Contentful usa su Images API
+ * (redimensiona + WebP); si no, la sirve tal cual.
+ */
+import { ctfImage, ctfSrcSet, type Media } from "../lib/contentful"
+
+interface Props {
+	media: Media
+	sizes?: string
+	class?: string
+	loading?: "lazy" | "eager"
+	fetchpriority?: "high" | "low" | "auto"
+}
+
+const {
+	media,
+	sizes = "(min-width: 1280px) 1200px, 100vw",
+	class: className = "",
+	loading = "lazy",
+	fetchpriority = "auto",
+} = Astro.props
+
+const srcset = ctfSrcSet(media.url)
+---
+
+<img
+	src={ctfImage(media.url, 1080)}
+	srcset={srcset || undefined}
+	sizes={srcset ? sizes : undefined}
+	alt={media.title}
+	width={media.width}
+	height={media.height}
+	loading={loading}
+	decoding="async"
+	fetchpriority={fetchpriority}
+	class={className}
+/>

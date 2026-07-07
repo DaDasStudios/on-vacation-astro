@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro"
+import Breadcrumb from "../../components/Breadcrumb.astro"
+import DestinationCard from "../../components/DestinationCard.astro"
+import { getDestinations } from "../../lib/contentful"
+import { SITE } from "../../lib/site"
+
+const destinations = await getDestinations()
+const national = destinations.filter(d => d.national)
+const international = destinations.filter(d => !d.national)
+
+const schema = {
+	"@context": "https://schema.org",
+	"@type": "ItemList",
+	name: "Destinos On Vacation",
+	itemListElement: destinations.map((d, i) => ({
+		"@type": "ListItem",
+		position: i + 1,
+		name: d.place,
+		url: `${SITE.url}/destinos/${d.slug}`,
+	})),
+}
+---
+
+<Base
+	title="Destinos nacionales e internacionales"
+	description="Explora todos nuestros destinos de viaje: playas del Caribe, selva amazónica, desiertos y mucho más. Encuentra tu próximo destino con On Vacation."
+	schema={schema}
+>
+	<div class="pt-32 pb-24 mx-auto max-w-7xl px-4 sm:px-6">
+		<Breadcrumb paths={[{ name: "Destinos", url: "/destinos" }]} />
+
+		<header class="mt-8 mb-14 max-w-3xl">
+			<h1 class="font-display text-5xl sm:text-6xl font-bold text-ink text-balance">Destinos</h1>
+			<p class="mt-5 text-lg text-ink-soft leading-8">
+				Del Caribe a la selva, del desierto a la ciudad. Elige tu próximo destino y nosotros nos encargamos del
+				resto.
+			</p>
+		</header>
+
+		{
+			national.length > 0 && (
+				<section aria-labelledby="nacionales-title" class="mb-16">
+					<h2 id="nacionales-title" class="font-display text-3xl sm:text-4xl font-bold text-ink mb-8">
+						Colombia
+					</h2>
+					<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+						{national.map(destination => (
+							<DestinationCard destination={destination} />
+						))}
+					</div>
+				</section>
+			)
+		}
+
+		{
+			international.length > 0 && (
+				<section aria-labelledby="internacionales-title">
+					<h2 id="internacionales-title" class="font-display text-3xl sm:text-4xl font-bold text-ink mb-8">
+						Internacionales
+					</h2>
+					<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+						{international.map(destination => (
+							<DestinationCard destination={destination} />
+						))}
+					</div>
+				</section>
+			)
+		}
+	</div>
+</Base>
